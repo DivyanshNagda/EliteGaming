@@ -1,0 +1,41 @@
+# Build outputs
+/build/
+**/build/
+/app/release/
+/app/debug/
+
+# Gradle
+.gradle/
+.gradle/**
+!gradle/wrapper/**
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Android/NDK
+.cxx/
+.externalNativeBuild/
+
+# Keystores and secrets
+*.keystore
+*.jks
+keystore.properties
+local.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Packages/Artifacts
+*.apk
+*.aab
+
+# Logs
+*.log
+
+# Bundled JDK (do not commit)
+temurin8/

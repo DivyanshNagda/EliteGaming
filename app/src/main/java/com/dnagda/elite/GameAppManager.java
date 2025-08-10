@@ -1,0 +1,150 @@
+package com.dnagda.elite;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.util.Log;
+import android.widget.Toast;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+public class GameAppManager {
+
+    public static List<GameApp> getGameApps(MainActivity context, boolean onlyAddGames){
+        PackageManager gamePM = context.getPackageManager();
+        List<GameApp> gameAppList = new ArrayList<>();
+        List<PackageInfo> gameAppInfo = gamePM.getInstalledPackages(0);
+
+        for(PackageInfo info : gameAppInfo){
+            if (!isValidPackage(context, info, onlyAddGames)) {
+                continue;
+            }
+
+            String appName = info.applicationInfo.loadLabel(gamePM).toString();
+            String packages = info.applicationInfo.packageName;
+
+            WrappedDrawable wrappedIcon = new WrappedDrawable(info.applicationInfo.loadIcon(gamePM),0,0,160,160);
+
+            gameAppList.add(new GameApp(appName, wrappedIcon, packages));
+        }
+        return gameAppList;
+    }
+
+    public static GameApp getGameApp(Context context, String packageName){
+        if (packageName.equals("")) return null;
+        PackageManager PM = context.getPackageManager();
+        try {
+            ApplicationInfo app = PM.getApplicationInfo(packageName, 0);
+            WrappedDrawable wrappedIcon = new WrappedDrawable(PM.getApplicationIcon(app), 0,0,180,180);
+            String name = PM.getApplicationLabel(app).toString();
+            return new GameApp(name,wrappedIcon,packageName);
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private static boolean isSystemPackage( PackageInfo pkgInfo) {
+        return (pkgInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+    }
+
+    @SuppressLint("NewApi")
+    private static boolean isGamePackage(MainActivity context, ApplicationInfo appInfo, boolean onlyAddGames) {
+        if(!onlyAddGames){return true;}
+        return (appInfo.category == ApplicationInfo.CATEGORY_GAME) || ((appInfo.flags & ApplicationInfo.FLAG_IS_GAME) == ApplicationInfo.FLAG_IS_GAME);
+    }
+
+    private static boolean isValidPackage(MainActivity context, PackageInfo pkgInfo, boolean onlyAddGames){
+        if((isGamePackage(context, pkgInfo.applicationInfo, onlyAddGames)
+                && !isSystemPackage(pkgInfo)
+                && !pkgInfo.packageName.equals(context.getApplicationContext().getPackageName()))){
+            for(int i=1;i<=6;i++){
+                if(context.settingsManager.getRecentGameApp(i) != null){
+                    if(context.settingsManager.getRecentGameApp(i).getPackageName().equals(pkgInfo.packageName)){
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static void murderApps(MainActivity context){
+        ArrayList<String> murdererList = new ArrayList<>();
+
+        PackageManager gamePM = context.getPackageManager();
+        List<PackageInfo> gameAppInfo = gamePM.getInstalledPackages(0);
+
+        final String[] unkillableAppList = new String[]{
+                context.getApplication().getPackageName(),
+                "com.topjohnwu.magisk",
+                "eu.chainfire.supersu-1"
+        };
+
+        for(int i=0;i < gameAppInfo.size(); i++){
+            String packageName = gameAppInfo.get(i).packageName;
+
+            boolean isKillable = true;
+            for(String unkillableApp : unkillableAppList){
+                if(isSystemPackage(gameAppInfo.get(i)) || packageName.equals(unkillableApp)){
+                    isKillable = false;
+                    break;
+                }
+            }
+            if(isKillable){
+                murdererList.add("am force-stop ".concat(packageName));
+            }
+        }
+
+        ExecuteADBCommands.execute(murdererList, true);
+    }
+
+    private static void activateLMK(MainActivity context){
+        ExecuteADBCommands.execute("cat /sys/module/lowmemorykiller/parameters/minfree > " + context.getApplicationInfo().dataDir + "/lastLMKProfile.backup", true);
+        ExecuteADBCommands.execute("echo 2560,5120,11520,25600,35840,358400 > /sys/module/lowmemorykiller/parameters/minfree", true);
+    }
+
+    public static void restoreOriginalLMK(MainActivity context){
+        ExecuteADBCommands.execute("cat " + context.getApplicationInfo().dataDir + "/lastLMKProfile.backup > /sys/module/lowmemorykiller/parameters/minfree", true);
+        new File(context.getApplicationInfo().dataDir + "/lastLMKProfile.backup").delete();
+    }
+
+    public static void launchGameApp(MainActivity context, String packageName){
+        SettingsManager st = context.settingsManager;
+        int resolutionScale = context.resolutionSeekBar.getProgress();
+
+        st.setLastResolutionScale(context.resolutionSeekBar.getProgress());
+
+        if(!st.keepStockDPI()) {
+            ExecuteADBCommands.execute("echo '' > " + context.getApplicationInfo().dataDir + "/tmp", st.isRoot());
+        }
+
+        st.setScreenDimension(
+                (int)(Math.ceil(context.coefficients[1]*resolutionScale) + st.getOriginalHeight()),
+                (int)(Math.ceil(context.coefficients[0]*resolutionScale) + st.getOriginalWidth())
+        );
+
+        if(st.isMurderer()){
+            murderApps(context);
+        }
+
+        if(st.isLMKActivated()){
+            activateLMK(context);
+        }
+
+        Intent launchIntent = context.getPackageManager().getLaunchIntentForPackage(packageName);
+        if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(launchIntent);
+            context.finish();
+        }
+    }
+}
+
+

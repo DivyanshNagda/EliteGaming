@@ -1,0 +1,69 @@
+<resources>
+    <string name="app_name">Elite</string>
+
+    <string name="high_res_limit">100%</string>
+    <string name="low_res_limit">50%</string>
+
+    <string name="FPS">FPS</string>
+
+    <string name="dummy_title">GameAppName (hezih)</string>
+    <string name="dummy_package_name">PackageName (com.hezih.IwantToDie)</string>
+    <string name="cant_find_game">Can\'t find your game ?</string>
+
+    <string name="resolution">Native:</string>
+    <string name="resolution_tweaked">Tweaked:</string>
+    <string name="progressive">p</string>
+
+    <string name="recent_games">Recently added games:</string>
+    <string name="empty_recent_game"> </string>
+
+    <string name="option_title">Settings</string>
+    <string name="option_aggressive_LMK">Aggressive Low Memory Killer</string>
+    <string name="option_kill_apps">Kill all apps (NOT RECOMMENDED)</string>
+    <string name="option_keep_DPI">Keep stock DPI</string>
+
+    <string name="reset_popup_title">Custom resolution found !</string>
+    <string name="reset_popup_text">Do you want to revert back to the original resolution</string>
+    <string name="reset_popup_positive_choice">Revert resolution</string>
+    <string name="reset_popup_negative_choice">No, I like it</string>
+
+    <string name="no_root_popup_title">Shizuku required</string>
+    <string name="no_root_popup_text">This app requires Shizuku permission. Start Shizuku and grant permission.</string>
+    <string name="no_root_popup_positive_choice">Grant via Shizuku</string>
+    <string name="no_root_popup_negative_choice">Quit the app</string>
+
+    <string name="disclaimer_popup_title">Disclaimer</string>
+    <string name="disclaimer_popup_text">The software is provided "AS IS", without any warranty of any kind, express or implied.</string>
+    <string name="disclaimer_popup_positive_choice">I know what I\'m doing</string>
+    <string name="disclaimer_popup_negative_choice">Quit the app</string>
+
+    <string name="remove_popup_title">Remove</string>
+    <string name="remove_popup_text">Removes the app from the list</string>
+
+    <string name="no_permission_popup_title">Permission needed</string>
+    <string name="no_permission_popup_text">Grant Shizuku permission to continue.</string>
+    <string name="no_permission_popup_positive_choice">Open Shizuku setup</string>
+    <string name="no_permission_popup_negative_choice">Quit the app</string>
+
+    <string name="no_permission_toast">Requires Shizuku permission!</string>
+
+    <string name="link_to_setup">https://shizuku.rikka.app/</string>
+    
+    <string name="shizuku_outdated_title">Shizuku outdated</string>
+    <string name="shizuku_outdated_message">Your Shizuku seems to be an old version. Please update and start it.</string>
+    <string name="shizuku_disconnected_title">Shizuku disconnected</string>
+    <string name="shizuku_disconnected_message">Shizuku stopped. Start Shizuku again to continue.</string>
+    <string name="action_open_shizuku">Open Shizuku</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_quit">Quit</string>
+    
+    <string name="dialog_title_game_actions">Game actions</string>
+    <string name="game_action_launch">Launch</string>
+    <string name="game_action_remove">Remove from Recent</string>
+    <string name="game_action_info">App info</string>
+    <string name="game_action_uninstall">Uninstall</string>
+
+    <string name="loading_games_title">Loading games</string>
+    <string name="loading_games_message">Please wait…</string>
+    
+</resources>
